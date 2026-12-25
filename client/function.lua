@@ -9,6 +9,24 @@ function IsJammerAllowed(id, channel)
     end
 end
 
+function ToggleJammerZone(jammer, state)
+    if jammer.zone then
+        jammer.zone:remove()
+        jammer.zone = nil
+    end
+    if state then
+        jammer.zone = lib.zones.sphere({
+            coords = jammer.coords,
+            radius = jammer.range,
+            debug = Shared.Debug,
+            jammerid = jammer.id,
+            entity = jammer.entity,
+            onEnter = OnEnterJammerZone,
+            onExit = OnExitJammerZone
+        })
+    end
+end
+
 function Radio:Notify(msg, duration)
     self:SendSvelteMessage("notify", {msg = msg, duration = duration or 5000})
 end
@@ -196,7 +214,7 @@ end
 
 function Radio:RemoveJammerZone()
     for i=1, #self.jammer do
-        self.jammer[i].zone:remove()
+        if self.jammer[i].zone then self.jammer[i].zone:remove() end
         self.jammer[i].zoneJammer:remove()
     end
 end
@@ -377,7 +395,7 @@ function OnInsideJammerZone(data)
                     local entity = Radio.jammer[i]
                     if entity.id == data.jammerid then
                         Radio:UpdateJammerRemove(data.jammerid)
-                        entity.zone:remove()
+                        ToggleJammerZone(entity, false)
                     end
                 end
             end
