@@ -13,6 +13,7 @@ function ToggleJammerZone(jammer, state)
     if jammer.zone then
         jammer.zone:remove()
         jammer.zone = nil
+        Radio:UpdateJammerRemove(jammer.id)
     end
     if state then
         jammer.zone = lib.zones.sphere({
@@ -394,7 +395,6 @@ function OnInsideJammerZone(data)
                 for i=1, #Radio.jammer do
                     local entity = Radio.jammer[i]
                     if entity.id == data.jammerid then
-                        Radio:UpdateJammerRemove(data.jammerid)
                         ToggleJammerZone(entity, false)
                     end
                 end
