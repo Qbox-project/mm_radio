@@ -75,12 +75,10 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
         local entity = Radio.jammer[i]
         if entity.id == data.id and entity.object == data.object then return end
     end
-    local entity = NetworkGetEntityFromNetworkId(data.object)
-    SetEntityCanBeDamaged(entity, data.canDamage)
+    SetEntityCanBeDamaged(NetworkGetEntityFromNetworkId(data.object), data.canDamage)
     local jammer = {
         id = data.id,
         object = data.object,
-        entity = entity,
         coords = data.coords,
         allowedChannels = data.allowedChannels,
         range = data.range,
@@ -91,7 +89,6 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
             radius = 2.5,
             debug = Shared.Debug,
             jammerid = data.id,
-            entity = entity,
             onEnter = OnEnterJammer,
             onExit = OnExitJammer
         })

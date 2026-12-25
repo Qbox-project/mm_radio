@@ -9,6 +9,10 @@ function IsJammerAllowed(id, channel)
     end
 end
 
+function IsJammerDamaged(object)
+    return NetworkDoesEntityExistWithNetworkId(object) and GetEntityHealth(NetworkGetEntityFromNetworkId(object)) <= 0
+end
+
 function ToggleJammerZone(jammer, state)
     if jammer.zone then
         jammer.zone:remove()
@@ -21,7 +25,7 @@ function ToggleJammerZone(jammer, state)
             radius = jammer.range,
             debug = Shared.Debug,
             jammerid = jammer.id,
-            entity = jammer.entity,
+            object = jammer.object,
             onEnter = OnEnterJammerZone,
             onExit = OnExitJammerZone
         })
@@ -223,7 +227,7 @@ end
 function Radio:OpenJammerConfig(id)
     for i=1, #Radio.jammer do
         if Radio.jammer[i].id == id then
-            local isDamaged = GetEntityHealth(Radio.jammer[i].entity) <= 0
+            local isDamaged = IsJammerDamaged(Radio.jammer[i].object)
             lib.registerContext({
                 id = 'jammer_menu',
                 title = 'Jammer Configuration',
@@ -390,7 +394,7 @@ end
 function OnInsideJammerZone(data)
     CreateThread(function()
         while Radio.insideJammer do
-            local isDamaged = GetEntityHealth(data.entity) <= 0
+            local isDamaged = IsJammerDamaged(data.object)
             if isDamaged then
                 for i=1, #Radio.jammer do
                     local entity = Radio.jammer[i]
@@ -405,7 +409,7 @@ function OnInsideJammerZone(data)
 end
 
 function OnEnterJammerZone(self)
-    if GetEntityHealth(self.entity) <= 0 then return end
+    if IsJammerDamaged(self.object) then return end
     Radio.insideJammer = true
     Radio.insideJammerZone = self.jammerid
     OnInsideJammerZone(self)
