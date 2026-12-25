@@ -3,7 +3,7 @@ AddEventHandler('onResourceStart', function(resource)
         if LocalPlayer.state.isLoggedIn then
             Radio:Init()
             Radio.playerLoaded = true
-            TriggerServerEvent('mm_radio:server:createdefaultjammer')
+            Radio:LoadJammer()
         end
     end
 end)
@@ -194,11 +194,7 @@ end)
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     Radio.playerLoaded = true
     Radio:Init()
-    TriggerServerEvent('mm_radio:server:createdefaultjammer')
-    local jammer = lib.callback.await('mm_radio:server:getjammer', false)
-    for i = 1, #jammer do
-        TriggerEvent('mm_radio:client:syncobject', jammer[i])
-    end
+    Radio:LoadJammer()
 end)
 
 RegisterNetEvent('QBCore:Client:OnPlayerUnload', function()
