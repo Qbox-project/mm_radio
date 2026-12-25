@@ -270,11 +270,7 @@ end)
 
 RegisterNetEvent('mm_radio:server:addToRadioChannel', function(channel, username)
     local src = source
-    if not isFiniteNumber(channel) or channel <= 0 or channel > Shared.MaxFrequency then return end
-
-    local normalizedChannel = math.floor(channel * 100 + 0.5) / 100
-    if math.abs(channel - normalizedChannel) > 0.00001 or not canUpdateRadio(src) then return end
-    channel = normalizedChannel
+    if not isFiniteNumber(channel) or channel <= 0 or channel > Shared.MaxFrequency or not canUpdateRadio(src) then return end
 
     local player = exports.qbx_core:GetPlayer(src)
     if not player or not hasRadio(src) or not hasChannelPermission(player, channel) then return end
