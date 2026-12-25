@@ -226,16 +226,22 @@ RegisterNetEvent('mm_radio:server:togglejammer', function(id)
     TriggerClientEvent('mm_radio:client:togglejammer', -1, id, entity.enable)
 end)
 
-RegisterNetEvent('mm_radio:server:removejammer', function(id)
+RegisterNetEvent('mm_radio:server:removejammer', function(id, isDamaged)
     local src = source
     local entity, index = getJammer(id)
     if not entity or not entity.canRemove or not isNearJammer(src, entity) then return end
+    -- only the client can tell, GetEntityHealth is always 0 for objects on the server
+    if not isDamaged and not exports.ox_inventory:CanCarryItem(src, 'jammer', 1) then
+        return TriggerClientEvent('ox_lib:notify', src, {
+            title = 'You have no room for the jammer',
+            type = 'error'
+        })
+    end
 
-    local shouldRefund = GetEntityHealth(entity.entity) > 0
-    DeleteEntity(entity.entity)
+    if DoesEntityExist(entity.entity) then DeleteEntity(entity.entity) end
     TriggerClientEvent('mm_radio:client:removejammer', -1, id)
     table.remove(jammer, index)
-    if shouldRefund then exports.ox_inventory:AddItem(src, 'jammer', 1) end
+    if not isDamaged then exports.ox_inventory:AddItem(src, 'jammer', 1) end
 end)
 
 RegisterNetEvent('mm_radio:server:changeJammerRange', function(id, range)
