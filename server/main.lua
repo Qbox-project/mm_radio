@@ -140,6 +140,7 @@ local function createJammer(data, source)
         local jammerData = {
             enable = true,
             entity = entity,
+            object = netobj,
             id = data.id,
             coords = data.coords,
             range = data.range,

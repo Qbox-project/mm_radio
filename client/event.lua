@@ -207,7 +207,6 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     TriggerServerEvent('mm_radio:server:createdefaultjammer')
     local jammer = lib.callback.await('mm_radio:server:getjammer', false)
     for i = 1, #jammer do
-        jammer[i].entity = NetworkGetNetworkIdFromEntity(jammer[i].entity)
         TriggerEvent('mm_radio:client:syncobject', jammer[i])
     end
 end)
