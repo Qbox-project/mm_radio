@@ -305,7 +305,7 @@ end)
 AddEventHandler('onResourceStop', function(resourceName)
     if (GetCurrentResourceName() ~= resourceName) then return end
     for i=1, #jammer do
-        DeleteEntity(jammer[i].entity)
+        if DoesEntityExist(jammer[i].entity) then DeleteEntity(jammer[i].entity) end
     end
     jammer = {}
     SaveResourceFile(GetCurrentResourceName(), 'battery.json', json.encode(batteryData), -1)
