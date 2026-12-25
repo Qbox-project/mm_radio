@@ -71,10 +71,15 @@ RegisterNetEvent('mm_radio:client:usejammer', function()
 end)
 
 RegisterNetEvent('mm_radio:client:syncobject', function(data)
+    for i=1, #Radio.jammer do
+        local entity = Radio.jammer[i]
+        if entity.id == data.id and entity.object == data.object then return end
+    end
     local entity = NetworkGetEntityFromNetworkId(data.object)
     SetEntityCanBeDamaged(entity, data.canDamage)
     Radio.jammer[#Radio.jammer+1] = {
         id = data.id,
+        object = data.object,
         entity = entity,
         coords = data.coords,
         allowedChannels = data.allowedChannels,
