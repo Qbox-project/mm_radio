@@ -234,6 +234,14 @@ function Radio:CalculateTimeToDisplay()
     return hour..":"..minute
 end
 
+function Radio:LoadJammer()
+    TriggerServerEvent('mm_radio:server:createdefaultjammer')
+    local jammer = lib.callback.await('mm_radio:server:getjammer', false)
+    for i=1, #jammer do
+        TriggerEvent('mm_radio:client:syncobject', jammer[i])
+    end
+end
+
 function Radio:RemoveJammerZone()
     for i=1, #self.jammer do
         if self.jammer[i].zone then self.jammer[i].zone:remove() end
