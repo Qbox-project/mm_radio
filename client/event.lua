@@ -88,9 +88,7 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
             coords = data.coords,
             radius = 2.5,
             debug = Shared.Debug,
-            jammerid = data.id,
-            onEnter = OnEnterJammer,
-            onExit = OnExitJammer
+            onEnter = OnEnterJammer
         })
     }
     Radio.jammer[#Radio.jammer+1] = jammer

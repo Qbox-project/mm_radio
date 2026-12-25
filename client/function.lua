@@ -1,5 +1,18 @@
 local insideJammer = false
 
+local function getNearestJammer()
+    local coords = GetEntityCoords(cache.ped)
+    local nearest, distance
+    for i=1, #Radio.jammer do
+        local entity = Radio.jammer[i]
+        local dist = #(coords - entity.zoneJammer.coords)
+        if entity.zoneJammer.insideZone and (not nearest or dist < distance) then
+            nearest, distance = entity, dist
+        end
+    end
+    return nearest
+end
+
 function IsJammerAllowed(id, channel)
     for i=1, #Radio.jammer do
         local entity = Radio.jammer[i]
@@ -428,26 +441,24 @@ function OnExitJammerZone(self)
     exports["pma-voice"]:setRadioChannel(Radio.RadioChannel)
 end
 
-function OnEnterJammer(self)
+function OnEnterJammer()
     if not Shared.Jammer.permission or not (lib.table.contains(Shared.Jammer.permission, Radio.PlayerJob) or lib.table.contains(Shared.Jammer.permission, Radio.PlayerGang)) then
         return
     end
     lib.showTextUI('[E] Configure Jammer')
+    if insideJammer then return end
     insideJammer = true
     CreateThread(function()
-        while insideJammer do
+        while getNearestJammer() do
             if IsControlJustPressed(0, 38) then
-                Radio:OpenJammerConfig(self.jammerid)
+                Radio:OpenJammerConfig(getNearestJammer().id)
                 lib.hideTextUI()
             end
             Wait(5)
         end
+        lib.hideTextUI()
+        insideJammer = false
     end)
-end
-
-function OnExitJammer()
-    lib.hideTextUI()
-    insideJammer = false
 end
 
 function JoinRadio(channel)
