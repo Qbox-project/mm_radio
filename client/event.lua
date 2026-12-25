@@ -111,7 +111,7 @@ RegisterNetEvent('mm_radio:client:removeallowedchannel', function(id, allowedCha
         local entity = Radio.jammer[i]
         if entity.id == id then
             entity.allowedChannels = allowedChannels
-            Radio:UpdateJammerZone(id, allowedChannels)
+            Radio:UpdateJammer()
             break
         end
     end
@@ -122,7 +122,7 @@ RegisterNetEvent('mm_radio:client:addallowedchannel', function(id, allowedChanne
         local entity = Radio.jammer[i]
         if entity.id == id then
             entity.allowedChannels = allowedChannels
-            Radio:UpdateJammerZone(id, allowedChannels)
+            Radio:UpdateJammer()
             break
         end
     end

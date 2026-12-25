@@ -17,13 +17,12 @@ local function getNearestJammer()
     return nearest
 end
 
-function IsJammerAllowed(id, channel)
+function IsJammed(channel)
     for i=1, #Radio.jammer do
         local entity = Radio.jammer[i]
-        if entity.id == id then
-            return lib.table.contains(entity.allowedChannels, channel)
-        end
+        if entity.inside and not lib.table.contains(entity.allowedChannels, channel) then return true end
     end
+    return false
 end
 
 function IsJammerDamaged(object)
@@ -34,15 +33,16 @@ function ToggleJammerZone(jammer, state)
     if jammer.zone then
         jammer.zone:remove()
         jammer.zone = nil
-        Radio:UpdateJammerRemove(jammer.id)
+        jammer.inside = false
+        -- the new zone needs its first check to find out who is inside
+        if state then SetTimeout(500, function() Radio:UpdateJammer() end) else Radio:UpdateJammer() end
     end
     if state then
         jammer.zone = lib.zones.sphere({
             coords = jammer.coords,
             radius = jammer.range,
             debug = Shared.Debug,
-            jammerid = jammer.id,
-            object = jammer.object,
+            jammer = jammer,
             onEnter = OnEnterJammerZone,
             onExit = OnExitJammerZone
         })
@@ -153,7 +153,7 @@ function Radio:connecttoradio(channel)
     if not lib.table.contains(Radio.recomended, channel) then
         Radio.recomended[#Radio.recomended+1] = channel
     end
-    if self.insideJammer then
+    if self.signalJammed then
         Radio.signalJammed = false
         Radio:SendSvelteMessage("insideJammer", false)
     end
@@ -344,30 +344,12 @@ function Radio:OpenJammerConfig(id)
     end
 end
 
-function Radio:UpdateJammerZone(id, allowedChannels)
-    if not self.insideJammer then return end
-    local containChannel = lib.table.contains(allowedChannels, self.RadioChannel)
-    self.insideJammerZone = id
-    if not containChannel then
-        self.signalJammed = true
-        self:SendSvelteMessage("insideJammer", true)
-        exports["pma-voice"]:setRadioChannel(0)
-    else
-        self.signalJammed = false
-        self:SendSvelteMessage("insideJammer", false)
-        exports["pma-voice"]:setRadioChannel(self.RadioChannel)
-    end
-end
-
-function Radio:UpdateJammerRemove(id)
-    if self.insideJammerZone == id then
-        self.insideJammer = false
-        if IsJammerAllowed(id, self.RadioChannel) then return end
-        self.insideJammerZone = 0
-        self.signalJammed = false
-        self:SendSvelteMessage("insideJammer", false)
-        exports["pma-voice"]:setRadioChannel(self.RadioChannel)
-    end
+function Radio:UpdateJammer()
+    local isJammed = IsJammed(self.RadioChannel)
+    if isJammed == self.signalJammed then return end
+    self.signalJammed = isJammed
+    self:SendSvelteMessage("insideJammer", isJammed)
+    exports["pma-voice"]:setRadioChannel(isJammed and 0 or self.RadioChannel)
 end
 
 function Radio:LeaveOnDeath()
@@ -408,41 +390,25 @@ function DisableControls()
     end)
 end
 
-function OnInsideJammerZone(data)
+function OnInsideJammerZone(jammer)
     CreateThread(function()
-        while Radio.insideJammer do
-            local isDamaged = IsJammerDamaged(data.object)
-            if isDamaged then
-                for i=1, #Radio.jammer do
-                    local entity = Radio.jammer[i]
-                    if entity.id == data.jammerid then
-                        ToggleJammerZone(entity, false)
-                    end
-                end
-            end
+        while jammer.inside do
+            if IsJammerDamaged(jammer.object) then ToggleJammerZone(jammer, false) end
             Wait(5000)
         end
     end)
 end
 
 function OnEnterJammerZone(self)
-    if IsJammerDamaged(self.object) then return end
-    Radio.insideJammer = true
-    Radio.insideJammerZone = self.jammerid
-    OnInsideJammerZone(self)
-    if IsJammerAllowed(self.jammerid, Radio.RadioChannel) then return end
-    Radio.signalJammed = true
-    Radio:SendSvelteMessage("insideJammer", true)
-    exports["pma-voice"]:setRadioChannel(0)
+    if IsJammerDamaged(self.jammer.object) then return end
+    self.jammer.inside = true
+    OnInsideJammerZone(self.jammer)
+    Radio:UpdateJammer()
 end
 
 function OnExitJammerZone(self)
-    Radio.insideJammer = false
-    Radio.insideJammerZone = 0
-    if IsJammerAllowed(self.jammerid, Radio.RadioChannel) then return end
-    Radio.signalJammed = false
-    Radio:SendSvelteMessage("insideJammer", false)
-    exports["pma-voice"]:setRadioChannel(Radio.RadioChannel)
+    self.jammer.inside = false
+    Radio:UpdateJammer()
 end
 
 function OnEnterJammer()
@@ -466,7 +432,7 @@ function OnEnterJammer()
 end
 
 function JoinRadio(channel)
-    if Radio.insideJammer and not IsJammerAllowed(Radio.insideJammerZone, channel) then
+    if IsJammed(channel) then
         return Radio:Notify(locale('jammer_notify_description', channel), 10000)
     end
     if not channel or channel > Shared.MaxFrequency or channel < 1 then
