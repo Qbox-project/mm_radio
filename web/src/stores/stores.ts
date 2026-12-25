@@ -86,5 +86,6 @@ export const SHOWPLAYERLIST = writable<boolean>(false);
 export const PLAYERLIST = writable<IPLAYERLIST[]>([]);
 export const SHOWFORCEPLAYERLIST = writable<boolean>(false);
 export const RADIODATA = writable<IRADIODATA>(null);
+export const TIME = writable<string>('');
 export const BROWSER_MODE = writable<boolean>(false);
 export const MOVERADIO = writable<boolean>(false);
