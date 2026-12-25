@@ -77,7 +77,7 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
     end
     local entity = NetworkGetEntityFromNetworkId(data.object)
     SetEntityCanBeDamaged(entity, data.canDamage)
-    Radio.jammer[#Radio.jammer+1] = {
+    local jammer = {
         id = data.id,
         object = data.object,
         entity = entity,
@@ -86,15 +86,6 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
         range = data.range,
         enable = data.enable,
         canRemove = data.canRemove,
-        zone = lib.zones.sphere({
-            coords = data.coords,
-            radius = data.range,
-            debug = Shared.Debug,
-            jammerid = data.id,
-            entity = entity,
-            onEnter = OnEnterJammerZone,
-            onExit = OnExitJammerZone
-        }),
         zoneJammer = lib.zones.sphere({
             coords = data.coords,
             radius = 2.5,
@@ -105,24 +96,18 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
             onExit = OnExitJammer
         })
     }
+    Radio.jammer[#Radio.jammer+1] = jammer
+    ToggleJammerZone(jammer, true)
 end)
 
 RegisterNetEvent('mm_radio:client:changeJammerRange', function(id, range)
     for i=1, #Radio.jammer do
         local entity = Radio.jammer[i]
         if entity.id == id then
-            entity.zone:remove()
+            ToggleJammerZone(entity, false)
             Wait(1000)
             entity.range = range
-            entity.zone = lib.zones.sphere({
-                coords = entity.coords,
-                radius = range,
-                debug = Shared.Debug,
-                jammerid = id,
-                entity = entity.entity,
-                onEnter = OnEnterJammerZone,
-                onExit = OnExitJammerZone
-            })
+            ToggleJammerZone(entity, true)
             break
         end
     end
@@ -155,21 +140,8 @@ RegisterNetEvent('mm_radio:client:togglejammer', function(id, state)
         local entity = Radio.jammer[i]
         if entity.id == id then
             entity.enable = state
-            if state then
-                entity.zone = lib.zones.sphere({
-                    coords = entity.coords,
-                    radius = entity.range,
-                    debug = Shared.Debug,
-                    jammerid = id,
-                    entity = entity.entity,
-                    onEnter = OnEnterJammerZone,
-                    onExit = OnExitJammerZone
-                })
-
-            else
-                entity.zone:remove()
-                Radio:UpdateJammerRemove(id)
-            end
+            ToggleJammerZone(entity, state)
+            if not state then Radio:UpdateJammerRemove(id) end
             break
         end
     end
@@ -179,7 +151,7 @@ RegisterNetEvent('mm_radio:client:removejammer', function(id)
     for i=1, #Radio.jammer do
         local entity = Radio.jammer[i]
         if entity.id == id then
-            entity.zone:remove()
+            ToggleJammerZone(entity, false)
             entity.zoneJammer:remove()
             Radio:UpdateJammerRemove(id)
             table.remove(Radio.jammer, i)
