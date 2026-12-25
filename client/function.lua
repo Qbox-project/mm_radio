@@ -491,14 +491,18 @@ lib.addKeybind({
     end
 })
 
+-- 2.2 - 1 is 1.2000000000000002, a channel nobody else is on
+local function switchChannel(step)
+    if not Radio.onRadio then return end
+    JoinRadio(tonumber(('%.10g'):format(Radio.RadioChannel + step)))
+end
+
 lib.addKeybind({
     name = '+channel',
     description = 'Press to switch to next radio channel',
     defaultKey = 'PERIOD',
     onPressed = function()
-        if not Radio.onRadio then return end
-        local currentChannel = Radio.RadioChannel
-        JoinRadio(currentChannel + 1)
+        switchChannel(1)
     end
 })
 
@@ -507,9 +511,7 @@ lib.addKeybind({
     description = 'Press to switch to previous radio channel',
     defaultKey = 'COMMA',
     onPressed = function()
-        if not Radio.onRadio then return end
-        local currentChannel = Radio.RadioChannel
-        JoinRadio(currentChannel - 1)
+        switchChannel(-1)
     end
 })
 
