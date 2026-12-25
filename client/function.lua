@@ -298,9 +298,9 @@ function Radio:OpenJammerConfig(id)
                                     default = entity.range,
                                 },
                             })
+                            showJammerText()
                             if not input then return end
                             TriggerServerEvent('mm_radio:server:changeJammerRange', entity.id, input[1])
-                            showJammerText()
                         end
                     },
                     {
@@ -313,6 +313,7 @@ function Radio:OpenJammerConfig(id)
                                 id = 'jammer_allowed_channel',
                                 title = 'Allowed Channel',
                                 menu = 'jammer_menu',
+                                onExit = showJammerText,
                                 options = {}
                             }
                             for j=1, #entity.allowedChannels do
@@ -335,10 +336,10 @@ function Radio:OpenJammerConfig(id)
                                     local input = lib.inputDialog('Add Channel', {
                                         {type = 'number', label = 'Channel Frequency', description = 'Provide Channel Frequency', icon = 'fa-wifi', precision = 2},
                                     })
+                                    showJammerText()
                                     if not input then return end
                                     table.insert(entity.allowedChannels, input[1])
                                     TriggerServerEvent('mm_radio:server:addallowedchannel', entity.id, entity.allowedChannels)
-                                    showJammerText()
                                 end
                             }
                             lib.registerContext(allowedChannels)
