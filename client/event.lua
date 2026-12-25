@@ -97,17 +97,19 @@ RegisterNetEvent('mm_radio:client:syncobject', function(data)
         })
     }
     Radio.jammer[#Radio.jammer+1] = jammer
-    ToggleJammerZone(jammer, true)
+    ToggleJammerZone(jammer, data.enable ~= false)
 end)
 
 RegisterNetEvent('mm_radio:client:changeJammerRange', function(id, range)
     for i=1, #Radio.jammer do
         local entity = Radio.jammer[i]
         if entity.id == id then
-            ToggleJammerZone(entity, false)
-            Wait(1000)
             entity.range = range
-            ToggleJammerZone(entity, true)
+            if entity.zone then
+                ToggleJammerZone(entity, false)
+                Wait(1000)
+                ToggleJammerZone(entity, true)
+            end
             break
         end
     end
