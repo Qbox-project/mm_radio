@@ -310,6 +310,15 @@ AddEventHandler('onResourceStart', function(resourceName)
     batteryData = json.decode(LoadResourceFile(GetCurrentResourceName(), 'battery.json')) or {}
 end)
 
+AddEventHandler('entityRemoved', function()
+    for i = #jammer, 1, -1 do
+        if not DoesEntityExist(jammer[i].entity) then
+            TriggerClientEvent('mm_radio:client:removejammer', -1, jammer[i].id)
+            table.remove(jammer, i)
+        end
+    end
+end)
+
 AddEventHandler("playerDropped", function()
     removePlayerFromRadioChannel(source)
     batteryCooldown[source] = nil
