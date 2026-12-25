@@ -244,7 +244,8 @@ end
 function Radio:OpenJammerConfig(id)
     for i=1, #Radio.jammer do
         if Radio.jammer[i].id == id then
-            local isDamaged = IsJammerDamaged(Radio.jammer[i].object)
+            local object = Radio.jammer[i].object
+            local isDamaged = IsJammerDamaged(object)
             lib.registerContext({
                 id = 'jammer_menu',
                 title = 'Jammer Configuration',
@@ -266,7 +267,8 @@ function Radio:OpenJammerConfig(id)
                         icon = 'fa-trash',
                         disabled = not Radio.jammer[i].canRemove,
                         onSelect = function ()
-                            TriggerServerEvent('mm_radio:server:removejammer', Radio.jammer[i].id, isDamaged)
+                            TriggerServerEvent('mm_radio:server:removejammer', id, IsJammerDamaged(object))
+                            SetTimeout(500, showJammerText)
                         end
                     },
                     {
