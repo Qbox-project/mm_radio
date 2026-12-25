@@ -1,5 +1,9 @@
 local insideJammer = false
 
+local function showJammerText()
+    if insideJammer then lib.showTextUI('[E] Configure Jammer') end
+end
+
 local function getNearestJammer()
     local coords = GetEntityCoords(cache.ped)
     local nearest, distance
@@ -244,9 +248,7 @@ function Radio:OpenJammerConfig(id)
             lib.registerContext({
                 id = 'jammer_menu',
                 title = 'Jammer Configuration',
-                onExit = function ()
-                    if insideJammer then lib.showTextUI('[E] Configure Jammer') end
-                end,
+                onExit = showJammerText,
                 options = {
                     {
                         title = 'Toggle Jammer Switch',
@@ -255,7 +257,7 @@ function Radio:OpenJammerConfig(id)
                         icon = 'fa-toggle-on',
                         onSelect = function ()
                             TriggerServerEvent('mm_radio:server:togglejammer', Radio.jammer[i].id)
-                            lib.showTextUI('[E] Configure Jammer')
+                            showJammerText()
                         end
                     },
                     {
@@ -287,7 +289,7 @@ function Radio:OpenJammerConfig(id)
                             })
                             if not input then return end
                             TriggerServerEvent('mm_radio:server:changeJammerRange', Radio.jammer[i].id, input[1])
-                            lib.showTextUI('[E] Configure Jammer')
+                            showJammerText()
                         end
                     },
                     {
@@ -310,7 +312,7 @@ function Radio:OpenJammerConfig(id)
                                     onSelect = function ()
                                         table.remove(Radio.jammer[i].allowedChannels, j)
                                         TriggerServerEvent('mm_radio:server:removeallowedchannel', Radio.jammer[i].id, Radio.jammer[i].allowedChannels)
-                                        lib.showTextUI('[E] Configure Jammer')
+                                        showJammerText()
                                     end
                                 }
                             end
@@ -325,7 +327,7 @@ function Radio:OpenJammerConfig(id)
                                     if not input then return end
                                     table.insert(Radio.jammer[i].allowedChannels, input[1])
                                     TriggerServerEvent('mm_radio:server:addallowedchannel', Radio.jammer[i].id, Radio.jammer[i].allowedChannels)
-                                    lib.showTextUI('[E] Configure Jammer')
+                                    showJammerText()
                                 end
                             }
                             lib.registerContext(allowedChannels)
