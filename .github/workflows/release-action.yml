@@ -4,17 +4,23 @@ on:
   push:
     tags:
       - "v*"
+  pull_request:
+    paths:
+      - "web/**"
+      - ".github/workflows/release-action.yml"
+
+permissions:
+  contents: read
 
 jobs:
     release-action:
-        name: "Create Release"
+        name: ${{ github.event_name == 'push' && 'Create Release' || 'Build radio page' }}
         runs-on: "ubuntu-latest"
         steps:
             - name: Checkout Repository
               uses: actions/checkout@v4
               with:
                 fetch-depth: 0
-                ref: ${{ github.event.repository.default_branch }}
 
             - name: Install ZIP
               run: sudo apt install zip
@@ -47,6 +53,7 @@ jobs:
                 cd ./temp && zip -r ../${{ github.event.repository.name }}.zip ./${{ github.event.repository.name }}
 
             - name: Get App Token
+              if: github.event_name == 'push'
               uses: actions/create-github-app-token@v1
               id: generate_token
               with:
@@ -54,6 +61,7 @@ jobs:
                 private-key: ${{ secrets.PRIVATE_KEY }}
 
             - name: Update CHANGELOG
+              if: github.event_name == 'push'
               id: changelog
               uses: requarks/changelog-action@v1
               continue-on-error: true
@@ -65,6 +73,7 @@ jobs:
                 writeToFile: false
 
             - name: Create Release
+              if: github.event_name == 'push'
               uses: ncipollo/release-action@v1.14.0
               with:
                 allowUpdates: true
