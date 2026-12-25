@@ -243,9 +243,9 @@ end
 
 function Radio:OpenJammerConfig(id)
     for i=1, #Radio.jammer do
-        if Radio.jammer[i].id == id then
-            local object = Radio.jammer[i].object
-            local isDamaged = IsJammerDamaged(object)
+        local entity = Radio.jammer[i]
+        if entity.id == id then
+            local isDamaged = IsJammerDamaged(entity.object)
             lib.registerContext({
                 id = 'jammer_menu',
                 title = 'Jammer Configuration',
@@ -253,11 +253,11 @@ function Radio:OpenJammerConfig(id)
                 options = {
                     {
                         title = 'Toggle Jammer Switch',
-                        description = 'Turn On/Off this jammer, Current State: '..(Radio.jammer[i].enable and 'Enabled' or 'Disabled'),
+                        description = 'Turn On/Off this jammer, Current State: '..(entity.enable and 'Enabled' or 'Disabled'),
                         disabled = isDamaged,
                         icon = 'fa-toggle-on',
                         onSelect = function ()
-                            TriggerServerEvent('mm_radio:server:togglejammer', Radio.jammer[i].id)
+                            TriggerServerEvent('mm_radio:server:togglejammer', entity.id)
                             showJammerText()
                         end
                     },
@@ -265,9 +265,9 @@ function Radio:OpenJammerConfig(id)
                         title = 'Remove Jammer',
                         description = 'Remove this jammer',
                         icon = 'fa-trash',
-                        disabled = not Radio.jammer[i].canRemove,
+                        disabled = not entity.canRemove,
                         onSelect = function ()
-                            TriggerServerEvent('mm_radio:server:removejammer', id, IsJammerDamaged(object))
+                            TriggerServerEvent('mm_radio:server:removejammer', entity.id, IsJammerDamaged(entity.object))
                             SetTimeout(500, showJammerText)
                         end
                     },
@@ -286,11 +286,11 @@ function Radio:OpenJammerConfig(id)
                                     min = Shared.Jammer.range.min,
                                     max = Shared.Jammer.range.max,
                                     step = Shared.Jammer.range.step,
-                                    default = Radio.jammer[i].range,
+                                    default = entity.range,
                                 },
                             })
                             if not input then return end
-                            TriggerServerEvent('mm_radio:server:changeJammerRange', Radio.jammer[i].id, input[1])
+                            TriggerServerEvent('mm_radio:server:changeJammerRange', entity.id, input[1])
                             showJammerText()
                         end
                     },
@@ -306,14 +306,14 @@ function Radio:OpenJammerConfig(id)
                                 menu = 'jammer_menu',
                                 options = {}
                             }
-                            for j=1, #Radio.jammer[i].allowedChannels do
+                            for j=1, #entity.allowedChannels do
                                 allowedChannels.options[#allowedChannels.options+1] = {
-                                    title = 'Channel '..Radio.jammer[i].allowedChannels[j],
+                                    title = 'Channel '..entity.allowedChannels[j],
                                     description = 'Remove this channel from allowed channel',
                                     icon = 'fa-trash',
                                     onSelect = function ()
-                                        table.remove(Radio.jammer[i].allowedChannels, j)
-                                        TriggerServerEvent('mm_radio:server:removeallowedchannel', Radio.jammer[i].id, Radio.jammer[i].allowedChannels)
+                                        table.remove(entity.allowedChannels, j)
+                                        TriggerServerEvent('mm_radio:server:removeallowedchannel', entity.id, entity.allowedChannels)
                                         showJammerText()
                                     end
                                 }
@@ -327,8 +327,8 @@ function Radio:OpenJammerConfig(id)
                                         {type = 'number', label = 'Channel Frequency', description = 'Provide Channel Frequency', icon = 'fa-wifi', precision = 2},
                                     })
                                     if not input then return end
-                                    table.insert(Radio.jammer[i].allowedChannels, input[1])
-                                    TriggerServerEvent('mm_radio:server:addallowedchannel', Radio.jammer[i].id, Radio.jammer[i].allowedChannels)
+                                    table.insert(entity.allowedChannels, input[1])
+                                    TriggerServerEvent('mm_radio:server:addallowedchannel', entity.id, entity.allowedChannels)
                                     showJammerText()
                                 end
                             }
