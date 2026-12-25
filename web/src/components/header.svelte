@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { RADIODATA } from '@stores/stores'
+    import { RADIODATA, TIME } from '@stores/stores'
 	import { ReceiveEvent } from '@utils/eventsHandlers';
     import { slide } from 'svelte/transition';
     import MarqueeTextWidget from "svelte-marquee-text-widget";
@@ -44,7 +44,7 @@
         {:else}
             <i class="fa-solid fa-satellite-dish animate-pulse animate-infinite animate-duration-100 text-white"></i>
         {/if}
-        <span class="font-bold">{$RADIODATA.time}</span>
+        <span class="font-bold">{$TIME}</span>
         {#if $RADIODATA.battery >= 80}
             <i class="fa-solid fa-battery-full"></i>
         {:else if $RADIODATA.battery >= 60}

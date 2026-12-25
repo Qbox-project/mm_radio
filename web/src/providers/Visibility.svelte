@@ -1,6 +1,6 @@
 <script lang="ts">
     import { Receive, Send } from '@enums/events';
-    import { VISIBLE, CONFIG, SHOW, RADIODATA, SHOWPLAYERLIST, SHOWFORCEPLAYERLIST } from '@stores/stores';
+    import { VISIBLE, CONFIG, SHOW, RADIODATA, TIME, SHOWPLAYERLIST, SHOWFORCEPLAYERLIST } from '@stores/stores';
     import { ReceiveEvent, SendEvent } from '@utils/eventsHandlers';
     import { onMount } from 'svelte';
 
@@ -8,18 +8,18 @@
 		VISIBLE.set(true)
 		SHOW.set(true)
 		RADIODATA.set(data)
+		TIME.set(data.time)
 		SHOWPLAYERLIST.set(data.userData.playerlist.show)
 	});
 
 	ReceiveEvent(Receive.updateRadio, (data: any) => {
 		RADIODATA.set(data)
+		TIME.set(data.time)
 		SHOWPLAYERLIST.set(data.userData.playerlist.show)
 	});
 
 	ReceiveEvent(Receive.updateTime, (data: string) => {
-		RADIODATA.update((old: any) => {
-			return { ...old, time: data }
-		})
+		TIME.set(data)
 	});
 
 	ReceiveEvent(Receive.radioHide, () => {

@@ -186,15 +186,12 @@ end
 function Radio:CalculateTimeToDisplay()
 	local hour = GetClockHours()
     local minute = GetClockMinutes()
-    local second = GetClockSeconds()
 
 	if minute <= 9 then
 		minute = "0" .. minute
     end
 
-    local obj = hour..":"..minute
-
-    return obj, (60 - second)
+    return hour..":"..minute
 end
 
 function Radio:RemoveJammerZone()
@@ -345,10 +342,14 @@ end
 
 function UpdateTime()
     CreateThread(function()
+        local shownTime
         while Radio.usingRadio do
-            local currentTime, nextUpdate = Radio:CalculateTimeToDisplay()
-            Radio:SendSvelteMessage("UpdateTime", currentTime)
-            Wait(nextUpdate*1000)
+            local currentTime = Radio:CalculateTimeToDisplay()
+            if currentTime ~= shownTime then
+                shownTime = currentTime
+                Radio:SendSvelteMessage("updateTime", currentTime)
+            end
+            Wait(1000)
         end
     end)
 end
