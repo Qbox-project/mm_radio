@@ -151,6 +151,7 @@ RegisterNetEvent('mm_radio:client:removejammer', function(id)
             ToggleJammerZone(entity, false)
             entity.zoneJammer:remove()
             table.remove(Radio.jammer, i)
+            break
         end
     end
 end)
