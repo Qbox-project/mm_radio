@@ -10,7 +10,7 @@ end)
 
 AddEventHandler('onResourceStop', function(resource)
     if GetCurrentResourceName() == resource then
-        Radio:toggleRadioAnimation(false)
+        if Radio.usingRadio then Radio:toggleRadioAnimation(false) end
         Radio:RemoveJammerZone()
         if Radio.onRadio then
             Radio:leaveradio()

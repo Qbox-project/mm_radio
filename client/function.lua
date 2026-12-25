@@ -247,6 +247,7 @@ function Radio:RemoveJammerZone()
         if self.jammer[i].zone then self.jammer[i].zone:remove() end
         self.jammer[i].zoneJammer:remove()
     end
+    if insideJammer then lib.hideTextUI() end
 end
 
 function Radio:OpenJammerConfig(id)
